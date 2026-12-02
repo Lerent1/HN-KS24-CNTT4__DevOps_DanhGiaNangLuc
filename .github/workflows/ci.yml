@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 and cache Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+          cache-dependency-path: |
+            app/build.gradle
+            app/settings.gradle
+
+      - name: Grant execute permission for gradlew
+        working-directory: app
+        run: chmod +x gradlew
+
+      - name: Run tests
+        working-directory: app
+        run: ./gradlew test
+
+      - name: Build JAR
+        working-directory: app
+        run: ./gradlew bootJar
+
+      - name: Upload app-jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: app/build/libs/*.jar
