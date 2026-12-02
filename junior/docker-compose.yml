@@ -7,11 +7,16 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: shop
+      POSTGRES_DB: shoplite
       POSTGRES_USER: shoplite
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - tk-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shoplite -d shoplite"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   shop:
     build: ../app
@@ -23,16 +28,18 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       APP_VERSION: prod
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    restart: on-failure
 
   web:
     image: nginx:1.27-alpine
     ports:
       - "8085:80"
     volumes:
-      - ./nginx:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - api
+      - shop
 
 volumes:
   tk-db:
