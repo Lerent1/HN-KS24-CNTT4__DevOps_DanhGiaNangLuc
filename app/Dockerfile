@@ -22,6 +22,9 @@ RUN chown -R appuser:appgroup /app
 
 USER appuser
 
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
 EXPOSE 8080
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
